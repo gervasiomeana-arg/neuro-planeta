@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { isProtectedProfileData, PROFILE_KEY } from './backups';
 import { createProtectedAccount, prepareProfileProtection, unlockProfileProtection, type ProtectedProfileStore } from './protectedProfileStore';
 
+import { useLocale } from '../locale/LocaleProvider';
 import { useProfileStorage } from './ProfileStorageContext';
 
 type Prepared = Awaited<ReturnType<typeof prepareProfileProtection>>;
@@ -15,6 +16,7 @@ function download(text: string) {
 }
 export default function DeviceProtection({ children }: { children: ReactNode }) {
   const storage = useProfileStorage();
+  const { t } = useLocale();
   const [legacyEncrypted] = useState(() => { try { const raw = localStorage.getItem(PROFILE_KEY); return storage.isolated && isProtectedProfileData(raw) ? raw : null; } catch { return null; } });
   const [needsSetup, setNeedsSetup] = useState(() => { try { return storage.isolated && storage.getItem(PROFILE_KEY) === null; } catch { return false; } });
   const [confirmation, setConfirmation] = useState('');
@@ -57,18 +59,18 @@ export default function DeviceProtection({ children }: { children: ReactNode }) 
     finally { running.current = false; if (mounted.current) setBusy(false); }
   }
   if (needsSetup) return <main className="np-theme min-h-dvh bg-[#e8ede3] p-5 flex items-center justify-center text-[#293b3a]">
-    <section aria-label="Crear espacio de perfiles" className="max-w-lg w-full rounded-2xl border bg-[#fcf7ed] p-6 space-y-4">
-      <h1 className="text-2xl font-bold">Tus perfiles, separados por cuenta</h1>
-      <p>Cuenta: <strong>{storage.email}</strong></p>
-      <p>Elegí una contraseña propia de 12 a 256 caracteres para cifrar los perfiles de esta cuenta. Es independiente de Google y no se guarda. No podemos recuperarla si la olvidás.</p>
-      <p>Los perfiles anteriores de este navegador se conservan sin asignar. No se muestran ni se copian automáticamente. Si tenés un respaldo cifrado, podrás revisarlo y restaurarlo en tu espacio después de crearlo.</p>
-      {legacyEncrypted && <button type="button" className="np-account-button" disabled={busy} onClick={() => download(legacyEncrypted)}>Descargar respaldo anterior sin asignar</button>}
+    <section aria-label={t('Crear espacio de perfiles')} className="max-w-lg w-full rounded-2xl border bg-[#fcf7ed] p-6 space-y-4">
+      <h1 className="text-2xl font-bold">{t('Tus perfiles, separados por cuenta')}</h1>
+      <p>{t('Cuenta:')} <strong>{storage.email}</strong></p>
+      <p>{t('Elegí una contraseña propia de 12 a 256 caracteres para cifrar los perfiles de esta cuenta. Es independiente de Google y no se guarda. No podemos recuperarla si la olvidás.')}</p>
+      <p>{t('Los perfiles anteriores de este navegador se conservan sin asignar. No se muestran ni se copian automáticamente. Si tenés un respaldo cifrado, podrás revisarlo y restaurarlo en tu espacio después de crearlo.')}</p>
+      {legacyEncrypted && <button type="button" className="np-account-button" disabled={busy} onClick={() => download(legacyEncrypted)}>{t('Descargar respaldo anterior sin asignar')}</button>}
       <form className="space-y-3" onSubmit={event => { event.preventDefault(); void createSpace(); }}>
-        <label className="block">Nueva contraseña de perfiles<input type="password" autoComplete="off" maxLength={256} disabled={busy} value={password} onChange={event => setPassword(event.target.value)} className="block w-full border rounded-lg p-3" /></label>
-        <label className="block">Repetir contraseña de perfiles<input type="password" autoComplete="off" maxLength={256} disabled={busy} value={confirmation} onChange={event => setConfirmation(event.target.value)} className="block w-full border rounded-lg p-3" /></label>
-        <button type="submit" className="np-account-button np-account-primary" disabled={busy || password.trim().length < 12 || !confirmation}>{busy ? 'Preparando…' : 'Crear mi espacio protegido'}</button>
+        <label className="block">{t('Nueva contraseña de perfiles')}<input type="password" autoComplete="off" maxLength={256} disabled={busy} value={password} onChange={event => setPassword(event.target.value)} className="block w-full border rounded-lg p-3" /></label>
+        <label className="block">{t('Repetir contraseña de perfiles')}<input type="password" autoComplete="off" maxLength={256} disabled={busy} value={confirmation} onChange={event => setConfirmation(event.target.value)} className="block w-full border rounded-lg p-3" /></label>
+        <button type="submit" className="np-account-button np-account-primary" disabled={busy || password.trim().length < 12 || !confirmation}>{busy ? t('Preparando…') : t('Crear mi espacio protegido')}</button>
       </form>
-      {message && <p role="status">{message}</p>}
+      {message && <p role="status">{t(message)}</p>}
     </section>
   </main>;
   const value: ContextValue = { session, closing, lock, async exclusive(work) {
@@ -82,30 +84,31 @@ export default function DeviceProtection({ children }: { children: ReactNode }) 
     setSession(opened); setProtectedMode(true); setMessage('Protección activada. El guardado principal ahora está cifrado.');
   } };
   if (protectedMode && !session) return <main className="np-theme min-h-dvh bg-[#e8ede3] p-5 flex items-center justify-center text-[#293b3a]">
-    <section aria-label="Desbloquear perfiles protegidos" className="max-w-lg w-full rounded-2xl border bg-[#fcf7ed] p-6 space-y-4">
-      <h1 className="text-2xl font-bold">Tus perfiles están protegidos</h1>
-      {storage.isolated && <p>Cuenta: <strong>{storage.email}</strong></p>}
-      <p>Ingresá la contraseña de protección de tus perfiles. Es distinta de tu cuenta Google. No podemos recuperarla si la olvidás.</p>
+    <section aria-label={t('Desbloquear perfiles protegidos')} className="max-w-lg w-full rounded-2xl border bg-[#fcf7ed] p-6 space-y-4">
+      <h1 className="text-2xl font-bold">{t('Tus perfiles están protegidos')}</h1>
+      {storage.isolated && <p>{t('Cuenta:')} <strong>{storage.email}</strong></p>}
+      <p>{t('Ingresá la contraseña de protección de tus perfiles. Es distinta de tu cuenta Google. No podemos recuperarla si la olvidás.')}</p>
       <form className="space-y-3" onSubmit={event => { event.preventDefault(); void unlock(); }}>
-        <label className="block">Contraseña de protección<input autoComplete="off" type="password" maxLength={256} disabled={busy} value={password} onChange={event => setPassword(event.target.value)} className="block w-full rounded-lg border p-3" /></label>
-        <button type="submit" className="np-account-button np-account-primary" disabled={busy || password.trim().length < 12}>{busy ? 'Desbloqueando…' : 'Desbloquear perfiles'}</button>
+        <label className="block">{t('Contraseña de protección')}<input autoComplete="off" type="password" maxLength={256} disabled={busy} value={password} onChange={event => setPassword(event.target.value)} className="block w-full rounded-lg border p-3" /></label>
+        <button type="submit" className="np-account-button np-account-primary" disabled={busy || password.trim().length < 12}>{busy ? t('Desbloqueando…') : t('Desbloquear perfiles')}</button>
       </form>
-      <button type="button" className="np-account-button" disabled={busy} onClick={() => { try { const raw = storage.getItem(PROFILE_KEY); if (raw) download(raw); } catch { setMessage('No se pudo descargar el archivo guardado.'); } }}>Descargar archivo cifrado guardado</button>
-      <p>No se borran ni se reinician los perfiles desde esta pantalla. Con una copia y su contraseña podés recuperarlos en otro dispositivo.</p>
-      {message && <p role="status">{message}</p>}
+      <button type="button" className="np-account-button" disabled={busy} onClick={() => { try { const raw = storage.getItem(PROFILE_KEY); if (raw) download(raw); } catch { setMessage('No se pudo descargar el archivo guardado.'); } }}>{t('Descargar archivo cifrado guardado')}</button>
+      <p>{t('No se borran ni se reinician los perfiles desde esta pantalla. Con una copia y su contraseña podés recuperarlos en otro dispositivo.')}</p>
+      {message && <p role="status">{t(message)}</p>}
     </section>
   </main>;
   return <Context.Provider value={value}>
-    {session && <p role="status" aria-label="Guardado protegido" className="np-theme bg-[#e8ede3] text-[#293b3a] text-sm p-2">{session.pending ? 'Guardando cifrado… Esperá antes de cerrar.' : session.error ? 'Hay cambios sin guardar. Conservá una copia antes de cerrar.' : 'Guardado cifrado completo.'}</p>}
-    {message && <p role="status" className="np-theme p-2">{message}</p>}
+    {session && <p role="status" aria-label={t('Guardado protegido')} className="np-theme bg-[#e8ede3] text-[#293b3a] text-sm p-2">{session.pending ? t('Guardando cifrado… Esperá antes de cerrar.') : session.error ? t('Hay cambios sin guardar. Conservá una copia antes de cerrar.') : t('Guardado cifrado completo.')}</p>}
+    {message && <p role="status" className="np-theme p-2">{t(message)}</p>}
     <div inert={closing}>{children}</div>
-    {closing && <p role="status">Terminando el guardado protegido…</p>}
+    {closing && <p role="status">{t('Terminando el guardado protegido…')}</p>}
   </Context.Provider>;
 }
 
 export function DeviceProtectionControls({ profiles }: { profiles: unknown[] }) {
   const context = useDeviceProtection();
   const storage = useProfileStorage();
+  const { t } = useLocale();
   const [password, setPassword] = useState(''), [confirmation, setConfirmation] = useState('');
   const [prepared, setPrepared] = useState<Prepared | null>(null), [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false), [message, setMessage] = useState('');
@@ -125,26 +128,26 @@ export function DeviceProtectionControls({ profiles }: { profiles: unknown[] }) 
     finally { running.current = false; if (mounted.current) setBusy(false); }
   }
   if (!context) return null;
-  if (context.session) return <section aria-label="Protección principal de perfiles" className="rounded-xl border p-3 space-y-3">
-    <h3 className="font-bold">Guardado principal protegido</h3>
-    <p>Los perfiles, notas, imágenes, voces y avances se guardan cifrados en este navegador. Mientras está desbloqueado, quien use esta pestaña puede verlos. {storage.isolated ? 'Este espacio pertenece a tu cuenta Google; otras cuentas abren un espacio distinto.' : 'Esta contraseña protege todo el dispositivo; todavía no separa adultos por cuenta.'}</p>
-    <button type="button" className="np-account-button" disabled={context.closing} onClick={() => void context.lock()}>Bloquear perfiles ahora</button>
-    <p>Recargar o cerrar la pestaña vuelve a pedir la contraseña. Conservá respaldos cifrados actualizados. El bloqueo no elimina capturas, descargas ni copias antiguas que hayas guardado.</p>
+  if (context.session) return <section aria-label={t('Protección principal de perfiles')} className="rounded-xl border p-3 space-y-3">
+    <h3 className="font-bold">{t('Guardado principal protegido')}</h3>
+    <p>{t('Los perfiles, notas, imágenes, voces y avances se guardan cifrados en este navegador. Mientras está desbloqueado, quien use esta pestaña puede verlos.')} {storage.isolated ? t('Este espacio pertenece a tu cuenta Google; otras cuentas abren un espacio distinto.') : t('Esta contraseña protege todo el dispositivo; todavía no separa adultos por cuenta.')}</p>
+    <button type="button" className="np-account-button" disabled={context.closing} onClick={() => void context.lock()}>{t('Bloquear perfiles ahora')}</button>
+    <p>{t('Recargar o cerrar la pestaña vuelve a pedir la contraseña. Conservá respaldos cifrados actualizados. El bloqueo no elimina capturas, descargas ni copias antiguas que hayas guardado.')}</p>
   </section>;
-  return <section aria-label="Protección principal de perfiles" className="rounded-xl border p-3 space-y-3">
-    <h3 className="font-bold">Proteger el guardado principal</h3>
-    <p>Se cifrarán todos los perfiles ({profiles.length}) de este navegador. Primero descargá y comprobá el respaldo. Nadie puede recuperar una contraseña olvidada.</p>
-    <label className="block">Nueva contraseña de protección<input type="password" autoComplete="off" maxLength={256} disabled={busy || !!prepared} value={password} onChange={event => setPassword(event.target.value)} className="block w-full border rounded-lg p-2" /></label>
-    <label className="block">Repetir nueva contraseña de protección<input type="password" autoComplete="off" maxLength={256} disabled={busy || !!prepared} value={confirmation} onChange={event => setConfirmation(event.target.value)} className="block w-full border rounded-lg p-2" /></label>
-    <button type="button" className="np-account-button" disabled={busy || !!prepared || !profiles.length || password.trim().length < 12 || !confirmation} onClick={prepare}>Preparar y descargar respaldo de protección</button>
+  return <section aria-label={t('Protección principal de perfiles')} className="rounded-xl border p-3 space-y-3">
+    <h3 className="font-bold">{t('Proteger el guardado principal')}</h3>
+    <p>{t('Se cifrarán todos los perfiles ({count}) de este navegador. Primero descargá y comprobá el respaldo. Nadie puede recuperar una contraseña olvidada.').replace('{count}', String(profiles.length))}</p>
+    <label className="block">{t('Nueva contraseña de protección')}<input type="password" autoComplete="off" maxLength={256} disabled={busy || !!prepared} value={password} onChange={event => setPassword(event.target.value)} className="block w-full border rounded-lg p-2" /></label>
+    <label className="block">{t('Repetir nueva contraseña de protección')}<input type="password" autoComplete="off" maxLength={256} disabled={busy || !!prepared} value={confirmation} onChange={event => setConfirmation(event.target.value)} className="block w-full border rounded-lg p-2" /></label>
+    <button type="button" className="np-account-button" disabled={busy || !!prepared || !profiles.length || password.trim().length < 12 || !confirmation} onClick={prepare}>{t('Preparar y descargar respaldo de protección')}</button>
     {prepared && <>
-      <label className="flex gap-2"><input type="checkbox" checked={checked} onChange={event => setChecked(event.target.checked)} />Comprobé que el respaldo cifrado se descargó, guardé la contraseña y autorizo cifrar todos los perfiles de este navegador.</label>
+      <label className="flex gap-2"><input type="checkbox" checked={checked} onChange={event => setChecked(event.target.checked)} />{t('Comprobé que el respaldo cifrado se descargó, guardé la contraseña y autorizo cifrar todos los perfiles de este navegador.')}</label>
       <button type="button" className="np-account-button np-account-primary" disabled={!checked} onClick={() => {
         try { context.activate(prepared); preparedRef.current = null; setPrepared(null); }
         catch (error) { prepared.cancel(); preparedRef.current = null; setPrepared(null); setChecked(false); setMessage(error instanceof Error && error.message.startsWith('Los perfiles') ? error.message : 'No se pudo activar. Los originales se conservaron. Revisá el espacio disponible en el navegador.'); }
-      }}>Activar protección de perfiles</button>
-      <button type="button" className="np-account-button" onClick={() => { prepared.cancel(); preparedRef.current = null; setPrepared(null); setChecked(false); setMessage('Activación cancelada. Los originales se conservaron.'); }}>Cancelar activación</button>
+      }}>{t('Activar protección de perfiles')}</button>
+      <button type="button" className="np-account-button" onClick={() => { prepared.cancel(); preparedRef.current = null; setPrepared(null); setChecked(false); setMessage('Activación cancelada. Los originales se conservaron.'); }}>{t('Cancelar activación')}</button>
     </>}
-    {message && <p role="status">{message}</p>}
+    {message && <p role="status">{t(message)}</p>}
   </section>;
 }
