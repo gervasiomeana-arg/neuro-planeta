@@ -1,3 +1,4 @@
+import { useLocale } from '../locale/LocaleProvider';
 import { useEffect, useState, type ReactNode } from 'react';
 import { POLICY_VERSION } from '../../commercial/policy';
 import { useCommercial } from './CommercialContext';
@@ -11,6 +12,7 @@ import MessagesPanel from '../support/MessagesPanel';
 import LegalLinks from './LegalLinks';
 import { adultAuth } from '../auth/firebase';
 export default function CommercialGate({ children }: { children: ReactNode }) {
+  const { t, locale } = useLocale();
   const { config, error, loaded, retry } = useCommercial(), protection = useDeviceProtection(), storage = useProfileStorage();
   const consentKey = `np_privacy_consent:${adultAuth().currentUser?.uid || 'legacy'}:${POLICY_VERSION}`;
   const revokedKey = `np_privacy_revoked:${adultAuth().currentUser?.uid || 'legacy'}`;
@@ -43,15 +45,15 @@ export default function CommercialGate({ children }: { children: ReactNode }) {
   }, [loaded, config.enforce, config.mode, attempt]);
   const needsConsent = revoked || (loaded && storage.isolated && !accepted);
   const waiting = !loaded || !!error || needsConsent || (config.enforce && !access);
-  if (!waiting) return <>{trialEndsAt > 0 && <aside className="np-commercial-panel" role="status">Prueba gratuita hasta {new Date(trialEndsAt).toLocaleString('es-AR', { hour12: false })}. Después, USD 20 por mes si elegís suscribirte. No hay cobro automático.</aside>}{children}</>;
+  if (!waiting) return <>{trialEndsAt > 0 && <aside className="np-commercial-panel" role="status">{t("Prueba gratuita hasta")} {new Date(trialEndsAt).toLocaleString(locale === 'es' ? 'es-AR' : locale, { hour12: false })}. {t("Después, USD 20 por mes si elegís suscribirte. No hay cobro automático.")}</aside>}{children}</>;
   const profiles = protection?.session?.profiles || [];
-  return <main className="np-theme np-commercial-access"><section className="np-commercial-panel"><h1>Tu cuenta y tus datos</h1>
-    {!loaded && !error && <p role="status">Consultando las condiciones de acceso…</p>}
-    {error && <p role="alert">{error} <button type="button" className="np-account-button" onClick={retry}>Reintentar condiciones de acceso</button></p>}
-    {needsConsent && <div><LegalLinks /><p>El adulto administra los datos del niño que está autorizado a acompañar. Podés usar apodos y evitar información innecesaria.</p><label><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />Soy adulto responsable o estoy autorizado, leí la política y consiento el registro de los datos del niño para estas actividades.</label><button type="button" className="np-account-button np-account-primary" disabled={!consent} onClick={() => {
+  return <main className="np-theme np-commercial-access"><section className="np-commercial-panel"><h1>{t("Tu cuenta y tus datos")}</h1>
+    {!loaded && !error && <p role="status">{t("Consultando las condiciones de acceso…")}</p>}
+    {error && <p role="alert">{error} <button type="button" className="np-account-button" onClick={retry}>{t("Reintentar condiciones de acceso")}</button></p>}
+    {needsConsent && <div><LegalLinks /><p>{t("El adulto administra los datos del niño que está autorizado a acompañar. Podés usar apodos y evitar información innecesaria.")}</p><label><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />{t("Soy adulto responsable o estoy autorizado, leí la política y consiento el registro de los datos del niño para estas actividades.")}</label><button type="button" className="np-account-button np-account-primary" disabled={!consent} onClick={() => {
       try { localStorage.setItem(consentKey, JSON.stringify({ version: POLICY_VERSION, acceptedAt: new Date().toISOString() })); localStorage.removeItem(revokedKey); setRevoked(false); setAccepted(true); setConsentError(''); } catch { setConsentError('No se pudo guardar la aceptación; revisá el almacenamiento del navegador.'); }
-    }}>Aceptar y continuar</button>{consentError && <p role="status">{consentError}</p>}</div>}
-    {config.enforce && <><p role="status">{message || 'Verificando la suscripción…'}</p><button type="button" className="np-account-button" onClick={() => setAttempt(n => n + 1)}>Revisar acceso</button></>}
+    }}>{t("Aceptar y continuar")}</button>{consentError && <p role="status">{t(consentError)}</p>}</div>}
+    {config.enforce && <><p role="status">{t(message || 'Verificando la suscripción…')}</p><button type="button" className="np-account-button" onClick={() => setAttempt(n => n + 1)}>{t("Revisar acceso")}</button></>}
     <BillingPanel onAccess={() => setAttempt(n => n + 1)} />
     <BackupPanel profiles={profiles} />
     <MessagesPanel />

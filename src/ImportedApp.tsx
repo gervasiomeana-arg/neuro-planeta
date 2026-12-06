@@ -1,3 +1,4 @@
+import { useLocale } from './locale/LocaleProvider';
 import { GameText, GameArtworkCredit } from './learning/GameText';
 import React, { useState, useEffect, useLayoutEffect, useRef, lazy, Suspense } from 'react';
 import ActivityCard from './ActivityCard';
@@ -468,6 +469,7 @@ const PICTOGRAM_SEARCH_TERMS: Record<string, string> = {
 };
 
 export default function ImportedApp() {
+  const { t } = useLocale();
   // --- NeuroPlaneta Enterprise Multi-Patient State Architecture ---
   const profileStore = useProfileStore<Patient>();
   const patients = profileStore.profiles;
@@ -1905,7 +1907,7 @@ export default function ImportedApp() {
                       className="w-full sm:w-auto bg-slate-900 hover:bg-slate-850 text-teal-300 border border-teal-500/30 font-extrabold text-xs py-2.5 px-4 rounded-xl transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Plus className="w-4 h-4" />
-                      <span>Crear nuevo perfil</span>
+                      <span>{t("Crear nuevo perfil")}</span>
                     </button>
                   </div>
                 </div>
@@ -1916,7 +1918,7 @@ export default function ImportedApp() {
                     onClick={() => { playClickSound(); setOnboardingStep(2); }}
                     className="bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs py-3 px-8 rounded-xl transition-all shadow-lg active:scale-95 flex items-center justify-center gap-2 mx-auto cursor-pointer"
                   >
-                    <span>Configurar primer perfil</span>
+                    <span>{t("Configurar primer perfil")}</span>
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -1929,8 +1931,8 @@ export default function ImportedApp() {
             <div className="space-y-5 animate-fade-in text-left">
               <div className="text-center">
                 <span className="text-4xl inline-block font-sans">👦</span>
-                <h2 className="text-lg font-extrabold text-white mt-2">Perfil del Pequeño Explorador</h2>
-                <p className="text-xs text-slate-400">Puedes usar un apodo. Los avances quedan en este navegador y no se sincronizan.</p>
+                <h2 className="text-lg font-extrabold text-white mt-2">{t("Perfil del Pequeño Explorador")}</h2>
+                <p className="text-xs text-slate-400">{t("Puedes usar un apodo. Los avances quedan en este navegador y no se sincronizan.")}</p>
               </div>
 
               <div className="border-t border-white/10 pt-4 space-y-4">
@@ -2175,7 +2177,7 @@ export default function ImportedApp() {
             <Star className="w-4 h-4 text-yellow-400 fill-yellow-400 animate-spin-slow" />
             <span className="text-xs font-bold text-yellow-300">{stars} estrellas</span>
           </button>
-          <button type="button" aria-label="Abrir espacio de adultos" title="Espacio de adultos" onClick={() => { setShowParentsMode(true); if (!parentsAuthenticated) generateParentsMath(); }} className="np-adult-shortcut">
+          <button type="button" aria-label="Abrir espacio de adultos" title={t("Espacio de adultos")} onClick={() => { setShowParentsMode(true); if (!parentsAuthenticated) generateParentsMath(); }} className="np-adult-shortcut">
             <Lock className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
@@ -2291,34 +2293,34 @@ export default function ImportedApp() {
             
             <section className="np-welcome np-live-welcome" aria-labelledby="welcome-title">
               <div className="np-live-welcome-copy">
-                <p className="np-eyebrow">COSMO TE ACOMPAÑA</p>
-                <h2 id="welcome-title">Un universo de cosas<br />por descubrir.</h2>
+                <p className="np-eyebrow">{t("COSMO TE ACOMPAÑA")}</p>
+                <h2 id="welcome-title">{t("Un universo de cosas")}<br />{t("por descubrir.")}</h2>
                 <p className="np-welcome-message" aria-live="polite">{cosmoGreeted ? `¡Hola, ${activePatient.name.split(' (')[0]}! Soy Cosmo. Te acompaño.` : 'Podés jugar, expresar lo que sentís o hacer una pausa.'}</p>
-                <button type="button" className="np-live-primary" onClick={() => {playClickSound();setCurrentTab('inicio');setActiveModule('emociones');}}>¿Cómo te sentís hoy? <ChevronRight aria-hidden="true"/></button>
+                <button type="button" className="np-live-primary" onClick={() => {playClickSound();setCurrentTab('inicio');setActiveModule('emociones');}}>{t("¿Cómo te sentís hoy?")} <ChevronRight aria-hidden="true"/></button>
               </div>
-              <button type="button" aria-label="Saludar a Cosmo" className="np-live-cosmo" onClick={() => { playCalmSound(); setCosmoGreeted(true); }}><PlanetIllustration /></button>
+              <button type="button" aria-label={t("Saludar a Cosmo")} className="np-live-cosmo" onClick={() => { playCalmSound(); setCosmoGreeted(true); }}><PlanetIllustration /></button>
             </section>
 
             <section aria-labelledby="activities-title" className="np-activities-section">
               <div className="np-section-heading">
-                <h2 id="activities-title">Elegí una actividad</h2>
-                <span>Sin apuro</span>
+                <h2 id="activities-title">{t("Elegí una actividad")}</h2>
+                <span>{t("Sin apuro")}</span>
               </div>
               <div className={`np-modules ${appDeviceMode === 'tablet' ? 'np-modules-tablet' : ''}`}>
-                <ActivityCard title="Emociones" description="Contá cómo te sentís" icon={Smile} tone="amber" onClick={() => { playClickSound(); setActiveModule('emociones'); }} />
-                <ActivityCard title="Aprender y jugar" description="25 juegos: números, memoria y lenguaje" icon={Brain} tone="blue" onClick={() => { playClickSound(); setActiveModule('atencion'); }} />
-                <ActivityCard title="Zona Calma" description="Una pausa para vos" icon={Wind} tone="lavender" onClick={() => { playClickSound(); setActiveModule('zona_calma'); }} />
-                <ActivityCard title="Sensorial" description="Explorá a tu manera" icon={Sparkles} tone="rose" onClick={() => { playClickSound(); setActiveModule('sensorial'); }} />
-                <ActivityCard title="Comunicar" description="Decilo con imágenes" icon={MessageSquare} tone="aqua" onClick={() => { playClickSound(); setActiveModule('comunicar'); }} />
-                <ActivityCard title="Social" description="Historias para anticipar" icon={Handshake} tone="peach" onClick={() => { playClickSound(); setActiveModule('social'); setSelectedStoryId(null); setStoryStep('intro'); }} />
-                <ActivityCard title="Rutinas" description="Un paso por vez" icon={ClipboardList} tone="sage" onClick={() => { playClickSound(); setActiveModule('rutinas'); }} />
+                <ActivityCard title={t("Emociones")} description="Contá cómo te sentís" icon={Smile} tone="amber" onClick={() => { playClickSound(); setActiveModule('emociones'); }} />
+                <ActivityCard title={t("Aprender y jugar")} description="25 juegos: números, memoria y lenguaje" icon={Brain} tone="blue" onClick={() => { playClickSound(); setActiveModule('atencion'); }} />
+                <ActivityCard title={t("Zona Calma")} description="Una pausa para vos" icon={Wind} tone="lavender" onClick={() => { playClickSound(); setActiveModule('zona_calma'); }} />
+                <ActivityCard title={t("Sensorial")} description="Explorá a tu manera" icon={Sparkles} tone="rose" onClick={() => { playClickSound(); setActiveModule('sensorial'); }} />
+                <ActivityCard title={t("Comunicar")} description="Decilo con imágenes" icon={MessageSquare} tone="aqua" onClick={() => { playClickSound(); setActiveModule('comunicar'); }} />
+                <ActivityCard title={t("Social")} description="Historias para anticipar" icon={Handshake} tone="peach" onClick={() => { playClickSound(); setActiveModule('social'); setSelectedStoryId(null); setStoryStep('intro'); }} />
+                <ActivityCard title={t("Rutinas")} description="Un paso por vez" icon={ClipboardList} tone="sage" onClick={() => { playClickSound(); setActiveModule('rutinas'); }} />
               </div>
             </section>
 
             {/* MAIN 4 CORE THERAPEUTIC MODULES GRID */}
             <section aria-labelledby="next-steps-title" className="np-routine-preview rounded-2xl border border-[#b9ccc1] bg-[#e8f0e8] p-4 space-y-3">
               <div className="np-section-heading flex items-center justify-between gap-3">
-                <h2 id="next-steps-title" className="font-extrabold text-base text-[#27665e]">Mi rutina: {activeRoutineTab}</h2>
+                <h2 id="next-steps-title" className="font-extrabold text-base text-[#27665e]">{t("Mi rutina:")} {activeRoutineTab}</h2>
                 <div className="flex items-center gap-2">
                   <button 
                     type="button" 
@@ -2884,7 +2886,7 @@ export default function ImportedApp() {
         {/* 2. ATENCION MODULE (Foco) */}
         {activeModule === 'atencion' && (
           <div className="np-module-view np-module-atencion space-y-5 animate-fade-in">
-            <ActivityHeader title="Aprender y jugar" label="25 juegos · cinco áreas · a tu ritmo" icon={Brain} tone="blue" onBack={() => { leaveLearningActivity(); playClickSound(); setActiveModule(null); }}>{attentionGameState === 'playing' && <span>{attentionActivity === 'matching' ? matchingRound + 1 : attentionScore} de {attentionActivity === 'matching' ? MATCH_ROUNDS.length : 5}</span>}</ActivityHeader>
+            <ActivityHeader title={t("Aprender y jugar")} label="25 juegos · cinco áreas · a tu ritmo" icon={Brain} tone="blue" onBack={() => { leaveLearningActivity(); playClickSound(); setActiveModule(null); }}>{attentionGameState === 'playing' && <span>{attentionActivity === 'matching' ? matchingRound + 1 : attentionScore} de {attentionActivity === 'matching' ? MATCH_ROUNDS.length : 5}</span>}</ActivityHeader>
 
             {attentionGameState === 'idle' && (
               <ActivityErrorBoundary key={activePatientId || 'none'} onBack={() => setActiveModule(null)}><LearningHub progress={activePatient.learningProgress || {}} audioEnabled={sensoryAudioMode !== 'silent'} volume={audioVolume} exitRef={learningExitRef} onLegacy={id => id === 'numbers' ? startAttentionGame() : startMatchingGame()} onComplete={recordLearningResult} /></ActivityErrorBoundary>
@@ -2962,7 +2964,7 @@ export default function ImportedApp() {
         {/* 3. ZONA CALMA MODULE */}
         {activeModule === 'zona_calma' && (
           <div className="np-module-view np-module-zona_calma space-y-5 animate-fade-in text-center">
-            <ActivityHeader title="Zona Calma" label="Mi rincón tranquilo" icon={Wind} tone="lavender" onBack={() => { playClickSound(); setActiveModule(null); }}></ActivityHeader>
+            <ActivityHeader title={t("Zona Calma")} label="Mi rincón tranquilo" icon={Wind} tone="lavender" onBack={() => { playClickSound(); setActiveModule(null); }}></ActivityHeader>
 
             <p className="text-sm text-slate-400 max-w-sm mx-auto leading-relaxed text-left">
               Si querés, acompañá el círculo con tu respiración. Podés seguir tu propio ritmo y parar cuando quieras.
@@ -5235,7 +5237,7 @@ export default function ImportedApp() {
                                 onChange={(e) => setParentsPicCategoryFilter(e.target.value as any)}
                                 className="bg-slate-900 border border-slate-800 rounded-lg px-1.5 py-1 text-xs text-slate-300 focus:outline-none"
                               >
-                                <option value="all">Todas</option>
+                                <option value="all">{t("Todas")}</option>
                                 <option value="necesidades">🌱 Necesidades</option>
                                 <option value="emociones">😊 Siento</option>
                                 <option value="acciones">🧸 Acciones</option>
