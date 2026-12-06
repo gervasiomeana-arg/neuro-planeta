@@ -72,7 +72,8 @@ function MemoryBoard({ symbols, onSolved, onFirstResponse, onAttempt }: { symbol
 
 function LearningSession({ game, level, onExit, onAgain, onComplete, audioEnabled, volume, exitRef }: { game: Game; level: LearningLevel; onExit: () => void; onAgain: () => void; onComplete: (result: LearningResult) => void; audioEnabled: boolean; volume: number; exitRef: ExitRef }) {
   const [round, setRound] = useState(0), [phase, setPhase] = useState<'answer' | 'feedback' | 'done'>('answer');
-  const [q, setQuestion] = useState<Question>(() => createLearningQuestion(game.id, level, 0));
+  const { locale, t } = useLocale();
+  const q = createLearningQuestion(game.id, level, round, t);
   const [hint, setHint] = useState(false), [feedback, setFeedback] = useState(''), [step, setStep] = useState(0), [revealed, setRevealed] = useState(true);
   const attempts = useRef(0), roundAttempts = useRef(0), independent = useRef(0), helped = useRef(false), reported = useRef(false), locked = useRef(false);
   const completedRounds = useRef(0);
@@ -98,7 +99,7 @@ function LearningSession({ game, level, onExit, onAgain, onComplete, audioEnable
     if (!audioEnabled) return;
     try {
       if (!('speechSynthesis' in window)) throw new Error('unavailable');
-      window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(q.prompt); utterance.lang = 'es-AR'; utterance.volume = Math.min(1, Math.max(0, volume / 100)); speech.current = utterance;
+      window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(q.prompt); utterance.lang = ['count', 'add', 'subtract', 'next', 'missing'].includes(game.id) ? ({ es: 'es-AR', en: 'en-US', fr: 'fr-FR' } as const)[locale] : 'es-AR'; utterance.volume = Math.min(1, Math.max(0, volume / 100)); speech.current = utterance;
       utterance.onend = () => { if (speech.current === utterance) speech.current = null; };
       utterance.onerror = () => setSpeechMessage('No pudimos leerla. Podés pedirle a un adulto que la lea.');
       setSpeechMessage(''); window.speechSynthesis.speak(utterance);
@@ -110,7 +111,7 @@ function LearningSession({ game, level, onExit, onAgain, onComplete, audioEnable
     if (!helped.current && roundAttempts.current === (q.sequence?.length || 1)) independent.current++;
     completedRounds.current = round + 1;
     if (round === 4) record('completed');
-    setPhase('feedback'); setFeedback(q.explanation);
+    setPhase('feedback');
   }
   function choose(answer: string) {
     if (phase !== 'answer' || locked.current || (game.id === 'sequence' && revealed)) return;
@@ -127,24 +128,24 @@ function LearningSession({ game, level, onExit, onAgain, onComplete, audioEnable
       record('completed');
       setPhase('done'); return;
     }
-    const nextRound = round + 1; setRound(nextRound); setQuestion(createLearningQuestion(game.id, level, nextRound));
+    const nextRound = round + 1; setRound(nextRound);
     tracker.beginRound();
     roundAttempts.current = 0; helped.current = false; locked.current = false; setHint(false); setFeedback(''); setStep(0); setRevealed(true); setPhase('answer');
     if (speech.current) window.speechSynthesis?.cancel(); speech.current = null;
   }
-  if (phase === 'done') return <section className="np-learning np-learning-finish" aria-label="Sesión educativa completada"><span aria-hidden="true"><GameText text="🌟" /></span><h3 ref={heading} tabIndex={-1}>¡Completaste cinco desafíos!</h3><p>{game.title} · nivel {level}: {LEVELS[level - 1]}.</p><p>{independent.current} de 5 al primer intento sin abrir pistas. También aprender con ayuda está bien.</p><aside><h4>Para llevar a la vida diaria</h4><p>{game.practice}</p></aside><p className="np-learning-small">El registro se incorporó al perfil de esta sesión. Revisá el aviso de guardado cifrado antes de cerrar.</p><div className="np-learning-actions"><button type="button" className="np-learning-primary" onClick={onAgain}>Practicar otra vez</button><button type="button" className="np-learning-secondary" onClick={onExit}>Elegir otro juego</button></div></section>;
-  return <section className="np-learning" aria-label={`Juego: ${game.title}`}>
-    <div className="np-learning-session-head"><button type="button" className="np-learning-secondary" onClick={() => { record('paused'); onExit(); }}>Pausar y volver</button><span>Desafío {round + 1} de 5 · Nivel {level}</span></div>
-    <h3 ref={heading} tabIndex={-1}>{<GameText text={game.icon} />} {game.title}</h3><p className="np-learning-objective">{game.objective}</p>
-    <article className="np-learning-question"><h4>{<GameText text={q.prompt} />}</h4><button className="np-learning-link" type="button" disabled={!audioEnabled} onClick={read}>{audioEnabled ? <><GameText text="🔊" /> Leer consigna</> : 'Sonido desactivado'}</button>{speechMessage && <p role="status">{speechMessage}</p>}
+  if (phase === 'done') return <section className="np-learning np-learning-finish" aria-label={t("Sesión educativa completada")}><span aria-hidden="true"><GameText text="🌟" /></span><h3 ref={heading} tabIndex={-1}>{t("¡Completaste cinco desafíos!")}</h3><p>{t(game.title)} · nivel {level}: {LEVELS[level - 1]}.</p><p>{independent.current} de 5 al primer intento sin abrir pistas. También aprender con ayuda está bien.</p><aside><h4>{t("Para llevar a la vida diaria")}</h4><p>{game.practice}</p></aside><p className="np-learning-small">El registro se incorporó al perfil de esta sesión. Revisá el aviso de guardado cifrado antes de cerrar.</p><div className="np-learning-actions"><button type="button" className="np-learning-primary" onClick={onAgain}>Practicar otra vez</button><button type="button" className="np-learning-secondary" onClick={onExit}>Elegir otro juego</button></div></section>;
+  return <section className="np-learning" aria-label={t("Juego: {game}").replace("{game}", t(game.title))}>
+    <div className="np-learning-session-head"><button type="button" className="np-learning-secondary" onClick={() => { record('paused'); onExit(); }}>{t("Pausar y volver")}</button><span>{t("Desafío {round} de 5 · Nivel {level}").replace("{round}", String(round + 1)).replace("{level}", String(level))}</span></div>
+    <h3 ref={heading} tabIndex={-1}>{<GameText text={game.icon} />} {t(game.title)}</h3><p className="np-learning-objective">{game.objective}</p>
+    <article className="np-learning-question"><h4>{<GameText text={q.prompt} />}</h4><button className="np-learning-link" type="button" disabled={!audioEnabled} onClick={read}>{audioEnabled ? <><GameText text="🔊" /> {t("Leer consigna")}</> : t('Sonido desactivado')}</button>{speechMessage && <p role="status">{t(speechMessage)}</p>}
       {q.visual && <div className="np-learning-stimulus">{<GameText text={q.visual} />}</div>}
       {q.grid && <div className="np-learning-position" role="img" aria-label={`Cuadrícula de tres filas y tres columnas. Estrella ${q.answer}.`}>{q.grid.map((item, i) => <span key={i}>{<GameText text={item} />}</span>)}</div>}
-      {q.sequence && <><p>Pasos realizados: {step} de {q.sequence.length}.</p>{game.id === 'sequence' && <><div className="np-learning-stimulus">{revealed ? <GameText text={q.sequence.join(' → ')} /> : 'Camino oculto'}</div><button className="np-learning-secondary" type="button" disabled={phase !== 'answer'} onClick={() => { if (!revealed) { helped.current = true; setHint(true); } setRevealed(v => !v); }}>{revealed ? 'Estoy listo: ocultar y empezar' : 'Volver a mirar con ayuda'}</button></>}</>}
+      {q.sequence && <><p>Pasos realizados: {step} de {q.sequence.length}.</p>{game.id === 'sequence' && <><div className="np-learning-stimulus">{revealed ? <GameText text={q.sequence.join(' → ')} /> : t('Camino oculto')}</div><button className="np-learning-secondary" type="button" disabled={phase !== 'answer'} onClick={() => { if (!revealed) { helped.current = true; setHint(true); } setRevealed(v => !v); }}>{revealed ? t('Estoy listo: ocultar y empezar') : t('Volver a mirar con ayuda')}</button></>}</>}
       {q.memory ? <MemoryBoard key={round} symbols={q.memory} onFirstResponse={() => tracker.firstResponse()} onAttempt={() => { attempts.current++; }} onSolved={(_total, assisted) => { if (locked.current) return; roundAttempts.current = 1; helped.current = assisted; solved(); }} /> : <div className="np-learning-choices">{q.options.map(option => <button type="button" key={option.id} disabled={phase !== 'answer' || (game.id === 'sequence' && revealed)} onClick={() => choose(option.id)}>{option.color && <span className="np-learning-color" style={{ background: option.color }} aria-hidden="true" />}{option.visual && <span className="np-learning-option-visual" style={{ fontSize: option.size || 42 }} aria-hidden="true">{<GameText text={option.visual} />}</span>}<span>{<GameText text={option.text} />}</span></button>)}</div>}
-      {phase === 'answer' && !q.memory && <button type="button" className="np-learning-link" onClick={() => { helped.current = true; setHint(true); }}>Necesito una pista</button>}
+      {phase === 'answer' && !q.memory && <button type="button" className="np-learning-link" onClick={() => { helped.current = true; setHint(true); }}>{t("Necesito una pista")}</button>}
       {hint && <p className="np-learning-hint">{game.id === 'routine' && q.sequence ? `El próximo paso es: ${q.sequence[step]}.` : <GameText text={q.hint} />}</p>}
-      {feedback && <p role="status" className="np-learning-feedback">{<GameText text={feedback} />}</p>}
-      {phase === 'feedback' && <button type="button" className="np-learning-primary" onClick={next}>{round === 4 ? 'Ver cierre de la sesión' : 'Siguiente desafío'}</button>}
-    </article><p className="np-learning-small">Podés descansar cuando quieras. No hay penalización ni límite de tiempo.</p><GameArtworkCredit />
+      {(phase === 'feedback' || feedback) && <p role="status" className="np-learning-feedback"><GameText text={phase === 'feedback' ? q.explanation : t(feedback)} /></p>}
+      {phase === 'feedback' && <button type="button" className="np-learning-primary" onClick={next}>{round === 4 ? t('Ver cierre de la sesión') : t('Siguiente desafío')}</button>}
+    </article><p className="np-learning-small">{t("Podés descansar cuando quieras. No hay penalización ni límite de tiempo.")}</p><GameArtworkCredit />
   </section>;
 }

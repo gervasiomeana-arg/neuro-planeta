@@ -50,19 +50,19 @@ const words = [
   { word: 'CASA', parts: 'CA · SA', syllables: 2 }, { word: 'TOMATE', parts: 'TO · MA · TE', syllables: 3 },
   { word: 'PAN', parts: 'PAN', syllables: 1 }, { word: 'CAMISETA', parts: 'CA · MI · SE · TA', syllables: 4 },
 ];
-export function createLearningQuestion(id: GameId, level: LearningLevel, round: number): Question {
+export function createLearningQuestion(id: GameId, level: LearningLevel, round: number, t: (text: string) => string = text => text): Question {
   const count = level + 1, max = [3, 6, 10][level - 1], n = level === 1 ? 1 + round % 3 : level === 2 ? 2 + round % 5 : 6 + round % 5;
   const q = (prompt: string, answer: string, choices: string[], hint: string, explanation: string, visual?: string) => question(prompt, answer, choices, round, hint, explanation, visual);
-  const numeric = (prompt: string, answer: number, visual?: string) => q(prompt, String(answer), numberChoices(answer, Math.max(max, answer + 2), count), `Podés contar de a uno. La respuesta es ${answer}.`, `La cantidad es ${answer}.`, visual);
+  const numeric = (prompt: string, answer: number, visual?: string) => q(prompt, String(answer), numberChoices(answer, Math.max(max, answer + 2), count), t('Podés contar de a uno. La respuesta es {answer}.').replace('{answer}', String(answer)), t('La cantidad es {answer}.').replace('{answer}', String(answer)), visual);
   switch (id) {
-    case 'count': return numeric('¿Cuántas manzanas hay?', n, group('🍎', n));
+    case 'count': return numeric(t('¿Cuántas manzanas hay?'), n, group('🍎', n));
     case 'more': {
       const a = n + (round % 2 ? level : 0), b = n + (round % 2 ? 0 : level); return q('Elegí el grupo que tiene MÁS manzanas.', a > b ? 'A' : 'B', ['A', 'B'], `Contá cada grupo: A tiene ${a}; B tiene ${b}.`, `${Math.max(a, b)} es más que ${Math.min(a, b)}.`, `A: ${group('🍎', a)}\nB: ${group('🍎', b)}`);
     }
-    case 'add': { const a = 1 + round % (level + 2), b = 1 + (round + level) % (level + 1); return numeric('Juntamos los dos grupos. ¿Cuántos hay en total?', a + b, `${group('🟢', a)} + ${group('🟢', b)}`); }
-    case 'subtract': { const a = level + 2 + round % 3, b = 1 + round % level; return numeric(`Hay ${a} bloques y quitamos ${b}. ¿Cuántos quedan?`, a - b, `${group('🟦', a)}\nQuitamos: ${group('🟦', b)}`); }
-    case 'next': return numeric(`¿Qué número viene después de ${n + (level - 1) * 5}?`, n + (level - 1) * 5 + 1);
-    case 'missing': { const a = round + (level - 1) * 5; return numeric('¿Qué número falta?', a + 2, `${a} · ${a + 1} · ? · ${a + 3}`); }
+    case 'add': { const a = 1 + round % (level + 2), b = 1 + (round + level) % (level + 1); return numeric(t('Juntamos los dos grupos. ¿Cuántos hay en total?'), a + b, `${group('🟢', a)} + ${group('🟢', b)}`); }
+    case 'subtract': { const a = level + 2 + round % 3, b = 1 + round % level; return numeric(t('Hay {a} bloques y quitamos {b}. ¿Cuántos quedan?').replace('{a}', String(a)).replace('{b}', String(b)), a - b, `${group('🟦', a)}\n${t('Quitamos:')} ${group('🟦', b)}`); }
+    case 'next': return numeric(t('¿Qué número viene después de {number}?').replace('{number}', String(n + (level - 1) * 5)), n + (level - 1) * 5 + 1);
+    case 'missing': { const a = round + (level - 1) * 5; return numeric(t('¿Qué número falta?'), a + 2, `${a} · ${a + 1} · ? · ${a + 3}`); }
     case 'pattern': { const shapes = rotate(['🔴', '🔵', '🟡'], round), cycle = level === 1 ? [shapes[0], shapes[1]] : level === 2 ? [shapes[0], shapes[0], shapes[1]] : shapes; const seq = [...cycle, ...cycle]; return q('¿Qué dibujo sigue en el tren?', cycle[0], shapes, `Se repite este grupo: ${cycle.join(' ')}.`, `El grupo vuelve a empezar con ${cycle[0]}.`, seq.join(' ') + ' ?'); }
     case 'size': { const large = round % 2 === 0; const sizes = level === 1 ? [26, 62] : level === 2 ? [26, 44, 62] : [26, 38, 50, 62]; const answer = String(large ? Math.max(...sizes) : Math.min(...sizes)); return { prompt: `Elegí la estrella MÁS ${large ? 'GRANDE' : 'PEQUEÑA'}.`, options: rotate(sizes.map((size, i) => ({ id: String(size), text: `Estrella ${i + 1}`, visual: '⭐', size })), round), answer, hint: 'Compará el espacio que ocupa cada estrella.', explanation: large ? 'Esta estrella ocupa más espacio.' : 'Esta estrella ocupa menos espacio.' }; }
     case 'shapes': { const shapes = [{ text: 'círculo', visual: '●' }, { text: 'cuadrado', visual: '■' }, { text: 'triángulo', visual: '▲' }, { text: 'estrella', visual: '★' }]; const target = shapes[round % shapes.length]; return { ...q(`Elegí el ${target.text}.`, target.text, [], 'Mirá el contorno de cada figura.', `Encontraste el ${target.text}.`), options: rotate([target, ...shapes.filter(x => x !== target)].slice(0, count).map(x => ({ ...x, id: x.text })), round) }; }

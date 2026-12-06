@@ -1,3 +1,4 @@
+import { useLocale } from './locale/LocaleProvider';
 import { useEffect, useRef, type ReactNode, type KeyboardEvent } from 'react';
 import { Users, ClipboardList, Gift, BookOpen, Images, Volume2, ChartNoAxesCombined, Mail, type LucideIcon } from 'lucide-react';
 
@@ -13,9 +14,10 @@ const sections: {id:AdultSection;label:string;description:string;icon:LucideIcon
  {id:'mensajes',label:'Mensajes',description:'Contactar a NeuroPlaneta',icon:Mail},
 ];
 export function AdultPanelNavigation({value,onChange}:{value:AdultSection;onChange:(section:AdultSection)=>void}){
+ const { t } = useLocale();
  return <div className="np-adult-navigation">
-   <nav className="np-adult-desktop-menu" aria-label="Secciones del panel de adultos"><p>ACOMPAÑAR SU DÍA</p>{sections.map(({id,label,description,icon:Icon})=><button type="button" key={id} onClick={()=>onChange(id)} aria-current={value===id?'page':undefined}><Icon aria-hidden="true"/><span><strong>{label}</strong><small>{description}</small></span></button>)}</nav>
-   <label className="np-adult-mobile-menu">Sección del panel<select aria-label="Sección del panel" value={value} onChange={e=>onChange(e.target.value as AdultSection)}>{sections.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
+   <nav className="np-adult-desktop-menu" aria-label={t("Secciones del panel de adultos")}><p>{t("ACOMPAÑAR SU DÍA")}</p>{sections.map(({id,label,description,icon:Icon})=><button type="button" key={id} onClick={()=>onChange(id)} aria-current={value===id?'page':undefined}><Icon aria-hidden="true"/><span><strong>{t(label)}</strong><small>{t(description)}</small></span></button>)}</nav>
+   <label className="np-adult-mobile-menu">{t("Sección del panel")}<select aria-label={t("Sección del panel")} value={value} onChange={e=>onChange(e.target.value as AdultSection)}>{sections.map(s=><option key={s.id} value={s.id}>{t(s.label)}</option>)}</select></label>
  </div>;
 }
 export function AdultDialog({authenticated,onClose,children}:{authenticated:boolean;onClose:()=>void;children:ReactNode}){
