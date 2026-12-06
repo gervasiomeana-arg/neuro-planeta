@@ -1,3 +1,4 @@
+import { useLocale } from '../locale/LocaleProvider';
 import { GameText, GameArtworkCredit } from './GameText';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createLearningQuestion, LEARNING_GAMES, type Game, type GameId, type LearningLevel, type LearningProgress, type Question } from './curriculum';
@@ -24,21 +25,22 @@ function useGameScreen(screen: unknown) {
 }
 
 export default function LearningHub({ progress, onLegacy, onComplete, audioEnabled, volume, exitRef }: Props) {
+  const { t } = useLocale();
   const [area, setArea] = useState('Todas'), [level, setLevel] = useState<LearningLevel>(1);
   const [selected, setSelected] = useState<Game | null>(null), [session, setSession] = useState(0);
   const [showGuide, setShowGuide] = useState(false);
   const heading = useGameScreen(selected);
   if (selected) return <LearningSession key={`${selected.id}-${level}-${session}`} game={selected} level={level} audioEnabled={audioEnabled} volume={volume} exitRef={exitRef} onExit={() => setSelected(null)} onAgain={() => setSession(n => n + 1)} onComplete={onComplete} />;
-  return <section className="np-learning" aria-label="Biblioteca de 25 juegos">
-    <header className="np-learning-hero"><span aria-hidden="true"><GameText text="🌱" /></span><div><p className="np-learning-eyebrow">Aprender, descubrir y volver a intentar</p><h3 ref={heading} tabIndex={-1}>25 juegos para explorar</h3><p>Elegí una actividad. Sin reloj, sin perder vidas y con ayuda cuando la necesites.</p></div></header>
-    <div className="np-learning-levels" role="group" aria-label="Nivel de los juegos nuevos">{LEVELS.map((label, i) => <button type="button" key={label} aria-pressed={level === i + 1} onClick={() => setLevel((i + 1) as LearningLevel)}>{i + 1}. {label}</button>)}</div>
+  return <section className="np-learning" aria-label={t("Biblioteca de 25 juegos")}>
+    <header className="np-learning-hero"><span aria-hidden="true"><GameText text="🌱" /></span><div><p className="np-learning-eyebrow">{t("Aprender, descubrir y volver a intentar")}</p><h3 ref={heading} tabIndex={-1}>{t("25 juegos para explorar")}</h3><p>{t("Elegí una actividad. Sin reloj, sin perder vidas y con ayuda cuando la necesites.")}</p></div></header>
+    <div className="np-learning-levels" role="group" aria-label={t("Nivel de los juegos nuevos")}>{LEVELS.map((label, i) => <button type="button" key={label} aria-pressed={level === i + 1} onClick={() => setLevel((i + 1) as LearningLevel)}>{i + 1}. {t(label)}</button>)}</div>
     <p className="np-learning-small">Podés cambiar de nivel libremente. Los dos juegos originales conservan su funcionamiento; los 23 nuevos ofrecen estos tres niveles.</p>
-    <div className="np-learning-filters" role="group" aria-label="Área de aprendizaje">{AREAS.map(label => <button type="button" key={label} aria-pressed={area === label} onClick={() => setArea(label)}>{label}</button>)}</div>
+    <div className="np-learning-filters" role="group" aria-label={t("Área de aprendizaje")}>{AREAS.map(label => <button type="button" key={label} aria-pressed={area === label} onClick={() => setArea(label)}>{t(label)}</button>)}</div>
     <button type="button" className="np-learning-link" aria-expanded={showGuide} onClick={() => setShowGuide(v => !v)}>Guía para acompañar y ver avances</button>
     {showGuide && <aside className="np-learning-guide"><h4>Una experiencia breve y acompañada</h4><p>Empezá con una actividad, ofrecé ayuda y dejá que el niño elija cuándo descansar. El nivel no es una edad ni una evaluación.</p><p>Los avances completos y hasta 200 sesiones cerradas desde los botones del juego se guardan en el perfil cifrado. «Sin ayuda» significa respuesta correcta al primer intento sin abrir la pista; no detecta la ayuda que dé un adulto.</p><p>Se registra tiempo visible y enfocado, excluyendo pestañas ocultas o sin foco. Los tiempos incluyen lectura, reflexión y memoria. No son mediciones clínicas. Si cerrás la pestaña o cambiás de perfil, la sesión en curso puede no registrarse.</p></aside>}
     <div className="np-learning-grid">{LEARNING_GAMES.filter(game => area === 'Todas' || game.area === area).map(game => {
       const record = progress[game.id];
-      return <article key={game.id} className="np-learning-card"><span className="np-learning-icon" aria-hidden="true">{<GameText text={game.icon} />}</span><p className="np-learning-eyebrow">{game.area}</p><h4>{game.title}</h4><p>{game.objective}</p>{record && <p className="np-learning-progress">{record.sessions} sesión(es) · nivel máximo {record.highestLevel}</p>}<button type="button" onClick={() => { if (game.id === 'numbers' || game.id === 'matching') onLegacy(game.id); else setSelected(game); }}>Jugar: {game.title}</button></article>;
+      return <article key={game.id} className="np-learning-card"><span className="np-learning-icon" aria-hidden="true">{<GameText text={game.icon} />}</span><p className="np-learning-eyebrow">{t(game.area)}</p><h4>{t(game.title)}</h4><p>{game.objective}</p>{record && <p className="np-learning-progress">{record.sessions} sesión(es) · nivel máximo {record.highestLevel}</p>}<button type="button" onClick={() => { if (game.id === 'numbers' || game.id === 'matching') onLegacy(game.id); else setSelected(game); }}>{t('Jugar:')} {t(game.title)}</button></article>;
     })}</div><GameArtworkCredit />
   </section>;
 }
