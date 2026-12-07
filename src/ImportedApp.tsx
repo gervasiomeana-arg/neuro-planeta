@@ -1788,17 +1788,17 @@ export default function ImportedApp() {
             <div className="space-y-5 animate-fade-in text-left">
               <div className="text-center">
                 <span className="text-4xl animate-pulse inline-block">🚀</span>
-                <h2 className="text-xl font-extrabold text-white mt-3">Bienvenidos a NeuroPlaneta</h2>
-                <p className="text-xs text-slate-400 mt-1">Un lugar para jugar, expresarse y hacer una pausa.</p>
+                <h2 className="text-xl font-extrabold text-white mt-3">{t("Bienvenidos a NeuroPlaneta")}</h2>
+                <p className="text-xs text-slate-400 mt-1">{t("Un lugar para jugar, expresarse y hacer una pausa.")}</p>
               </div>
 
               {/* Selector de modo de pantalla / dispositivo */}
               <div className="border-t border-slate-800/80 pt-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-blue-400 uppercase tracking-wider block">
-                    📱 Vista de la aplicación
+                    {t("📱 Vista de la aplicación")}
                   </label>
-                  <span className="text-[10px] text-slate-400">Podés cambiarlo cuando quieras</span>
+                  <span className="text-[10px] text-slate-400">{t("Podés cambiarlo cuando quieras")}</span>
                 </div>
                 
                 <div className="grid grid-cols-2 gap-3">
@@ -1819,8 +1819,8 @@ export default function ImportedApp() {
                   >
                     <span className="text-2xl">📱</span>
                     <div>
-                      <h4 className="font-extrabold text-xs text-slate-100">Celular</h4>
-                      <p className="text-[9.5px] text-slate-400 leading-tight">Columna táctil adaptada</p>
+                      <h4 className="font-extrabold text-xs text-slate-100">{t("Celular")}</h4>
+                      <p className="text-[9.5px] text-slate-400 leading-tight">{t("Columna táctil adaptada")}</p>
                     </div>
                   </button>
 
@@ -1841,8 +1841,8 @@ export default function ImportedApp() {
                   >
                     <span className="text-2xl">💻</span>
                     <div>
-                      <h4 className="font-extrabold text-xs text-slate-100">Tablet</h4>
-                      <p className="text-[9.5px] text-slate-400 leading-tight">Vista amplia en columnas</p>
+                      <h4 className="font-extrabold text-xs text-slate-100">{t("Tablet")}</h4>
+                      <p className="text-[9.5px] text-slate-400 leading-tight">{t("Vista amplia en columnas")}</p>
                     </div>
                   </button>
                 </div>
@@ -2320,21 +2320,21 @@ export default function ImportedApp() {
             {/* MAIN 4 CORE THERAPEUTIC MODULES GRID */}
             <section aria-labelledby="next-steps-title" className="np-routine-preview rounded-2xl border border-[#b9ccc1] bg-[#e8f0e8] p-4 space-y-3">
               <div className="np-section-heading flex items-center justify-between gap-3">
-                <h2 id="next-steps-title" className="font-extrabold text-base text-[#27665e]">{t("Mi rutina:")} {activeRoutineTab}</h2>
+                <h2 id="next-steps-title" className="font-extrabold text-base text-[#27665e]">{t("Mi rutina:")} {t(activeRoutineTab)}</h2>
                 <div className="flex items-center gap-2">
                   <button 
                     type="button" 
                     onClick={() => { playClickSound(); setRoutineViewMode('primero_despues'); setActiveModule('rutinas'); }} 
                     className="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#27665e]/15 text-[#27665e] hover:bg-[#27665e]/25 transition-colors cursor-pointer"
                   >
-                    👉 Primero / Después
+                    {t("👉 Primero / Después")}
                   </button>
                   <button 
                     type="button" 
                     onClick={() => { playClickSound(); setRoutineViewMode('horario'); setActiveModule('rutinas'); }} 
                     className="font-bold text-sm text-[#27665e] underline cursor-pointer"
                   >
-                    Ver todo
+                    {t("Ver todo")}
                   </button>
                 </div>
               </div>
@@ -2351,14 +2351,14 @@ export default function ImportedApp() {
                         setActiveModule('rutinas');
                       }}
                       className="rounded-xl border border-[#c6d5c9] bg-[#fcf7ed] p-3 min-h-24 flex flex-col justify-center gap-1 text-left transition-all hover:border-[#27665e]/40 hover:scale-[1.01] active:scale-98 cursor-pointer shadow-sm"
-                      title="Ver micro-pasos de esta tarea"
+                      title={t("Ver micro-pasos de esta tarea")}
                     >
                       <div className="flex items-center justify-between w-full">
-                        <span className="text-xs font-bold text-[#27665e]">{index === 0 ? '1. Primero' : '2. Después'}</span>
-                        <span className="text-[10px] text-[#27665e] font-extrabold">📋 Pasos →</span>
+                        <span className="text-xs font-bold text-[#27665e]">{t(index === 0 ? '1. Primero' : '2. Después')}</span>
+                        <span className="text-[10px] text-[#27665e] font-extrabold">{t("📋 Pasos →")}</span>
                       </div>
                       <span className="text-xl" aria-hidden="true">{task.emoji}</span>
-                      <span className="font-semibold text-sm leading-tight text-[#293b3a] truncate w-full">{task.name}</span>
+                      <span className="font-semibold text-sm leading-tight text-[#293b3a] truncate w-full">{t(task.name)}</span>
                     </button>
                   ))}
                 </div>
@@ -2371,8 +2371,8 @@ export default function ImportedApp() {
                 <div className="flex items-center gap-2">
                   <span className="text-2xl" aria-hidden="true">🚦</span>
                   <div>
-                    <h2 id="semaforo-home-title" className="font-extrabold text-sm text-white">Semáforo de Regulación</h2>
-                    <p className="text-[11px] text-slate-400">¿Cómo está tu cuerpo y energía hoy?</p>
+                    <h2 id="semaforo-home-title" className="font-extrabold text-sm text-white">{t("Semáforo de Regulación")}</h2>
+                    <p className="text-[11px] text-slate-400">{t("¿Cómo está tu cuerpo y energía hoy?")}</p>
                   </div>
                 </div>
                 <button
@@ -2380,7 +2380,7 @@ export default function ImportedApp() {
                   onClick={() => { playClickSound(); setEmotionSubTab('semaforo'); setActiveModule('emociones'); }}
                   className="text-xs font-bold text-amber-400 hover:text-amber-300 underline cursor-pointer"
                 >
-                  Ver estrategias →
+                  {t("Ver estrategias →")}
                 </button>
               </div>
 
@@ -2400,11 +2400,11 @@ export default function ImportedApp() {
                       setActiveModule('emociones');
                     }}
                     className={`p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all active:scale-95 cursor-pointer text-center ${zone.cardColor} ${zone.buttonBorder}`}
-                    title={`Abrir ${zone.name}: ${zone.energyLabel}`}
+                    title={`Abrir ${zone.name}: ${t(zone.energyLabel)}`}
                   >
                     <span className="text-2xl">{zone.emojis.split(' ')[0]}</span>
                     <span className={`text-[11px] font-black ${zone.textColor} truncate w-full`}>
-                      {zone.name.replace('Zona ', '')}
+                      {t(zone.name.replace('Zona ', ''))}
                     </span>
                     <span className="text-[9px] text-slate-400 truncate w-full">{zone.badge}</span>
                   </button>
@@ -2502,7 +2502,7 @@ export default function ImportedApp() {
                             </span>
                           </div>
                           <h3 className={`text-sm font-extrabold mt-2 ${zone.textColor}`}>{zone.name}</h3>
-                          <p className="text-[10px] text-slate-400 leading-tight mt-0.5">{zone.energyLabel}</p>
+                          <p className="text-[10px] text-slate-400 leading-tight mt-0.5">{t(zone.energyLabel)}</p>
                         </div>
 
                         <div className="flex items-center justify-between mt-2 pt-2 border-t border-white/5 text-[9px] font-semibold text-slate-400">
@@ -3996,7 +3996,7 @@ export default function ImportedApp() {
                       {/* Progress tracker */}
                       <div className="bg-[#111827]/60 border border-slate-800 rounded-2xl p-4 space-y-2">
                         <div className="flex justify-between items-center text-xs">
-                          <span className="font-bold text-slate-300">Progreso de la {activeRoutineTab}:</span>
+                          <span className="font-bold text-slate-300">Progreso de la {t(activeRoutineTab)}:</span>
                           <span className="font-black text-emerald-400">{completedInTab} / {currentTasks.length} ({percent}%)</span>
                         </div>
                         <div className="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-slate-900">
@@ -4044,7 +4044,7 @@ export default function ImportedApp() {
                                   <span className="text-2xl filter drop-shadow-sm">{task.emoji}</span>
                                   <div className="min-w-0">
                                     <span className={`text-xs font-black block truncate ${isDone ? 'line-through text-slate-400' : ''}`}>
-                                      {task.name}
+                                      {t(task.name)}
                                     </span>
                                     {steps.length > 0 && (
                                       <span className="text-[10px] text-teal-400 font-semibold block">
@@ -4069,7 +4069,7 @@ export default function ImportedApp() {
                                           ? 'bg-teal-500/20 text-teal-300 border-teal-500/40'
                                           : 'bg-slate-900 hover:bg-slate-850 text-slate-300 border-slate-800'
                                       }`}
-                                      aria-label={`${isExpanded ? 'Ocultar' : 'Ver'} micro-pasos de ${task.name}`}
+                                      aria-label={`${isExpanded ? 'Ocultar' : 'Ver'} micro-pasos de ${t(task.name)}`}
                                     >
                                       <span>📋 Pasos</span>
                                       <span className="text-[9px]">{isExpanded ? '▲' : '▼'}</span>
@@ -4088,7 +4088,7 @@ export default function ImportedApp() {
                                         setTimerIsActive(true);
                                       }}
                                       className="px-2.5 py-1.5 bg-blue-500/15 hover:bg-blue-500/25 text-blue-400 border border-blue-500/20 hover:border-blue-500/40 rounded-xl text-xs font-bold transition-all flex items-center gap-1 shrink-0 scale-95 hover:scale-100"
-                                      aria-label={`Iniciar temporizador para ${task.name}`}
+                                      aria-label={`Iniciar temporizador para ${t(task.name)}`}
                                       title="Iniciar temporizador visual"
                                     >
                                       ⏱️ <span className="text-[9px] font-extrabold uppercase hidden sm:inline">Reloj</span>
@@ -4098,7 +4098,7 @@ export default function ImportedApp() {
                                   {/* Standard Check box */}
                                   <button
                                     onClick={() => toggleRoutineTask(task, currentTasks)}
-                                    aria-label={`${isDone ? 'Marcar pendiente' : 'Marcar completada'}: ${task.name}`}
+                                    aria-label={`${isDone ? 'Marcar pendiente' : 'Marcar completada'}: ${t(task.name)}`}
                                     aria-pressed={isDone}
                                     className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all shrink-0 cursor-pointer ${
                                       isDone 
@@ -4177,7 +4177,7 @@ export default function ImportedApp() {
                           }}
                           className="w-full bg-slate-900 border border-slate-800 text-slate-400 hover:text-white text-xs font-bold py-2.5 rounded-xl hover:bg-slate-850 cursor-pointer"
                         >
-                          Reiniciar Rutina de la {activeRoutineTab}
+                          Reiniciar Rutina de la {t(activeRoutineTab)}
                         </button>
                       </div>
                       <p className="text-xs text-slate-400 text-center">Las tareas completadas se reinician cada día. Tus estrellas se conservan.</p>
@@ -4714,7 +4714,7 @@ export default function ImportedApp() {
                             <div key={task.id} className="rounded-xl border border-slate-800 bg-slate-950 p-2 flex flex-wrap items-center gap-2">
                               <span aria-hidden="true" className="text-xl">{task.emoji}</span>
                               <label className="sr-only" htmlFor={`routine-${task.id}`}>Nombre de la tarea {index + 1}</label>
-                              <input id={`routine-${task.id}`} type="text" maxLength={60} value={task.name}
+                              <input id={`routine-${task.id}`} type="text" maxLength={60} value={t(task.name)}
                                 onChange={event => {
                                   const name = event.target.value;
                                   setRoutineTasks(prev => ({ ...prev, [activeRoutineTab]: prev[activeRoutineTab].map(item => item.id === task.id ? { ...item, name } : item) }));
@@ -4723,13 +4723,13 @@ export default function ImportedApp() {
                                   if (!task.name.trim()) setRoutineTasks(prev => ({ ...prev, [activeRoutineTab]: prev[activeRoutineTab].map(item => item.id === task.id ? { ...item, name: 'Actividad' } : item) }));
                                 }}
                                 className="min-w-0 flex-1 rounded-lg border border-slate-800 bg-slate-900 p-2 text-sm text-white" />
-                              <button type="button" disabled={index === 0} aria-label={`Subir ${task.name}`} title="Subir tarea"
+                              <button type="button" disabled={index === 0} aria-label={`Subir ${t(task.name)}`} title="Subir tarea"
                                 onClick={() => setRoutineTasks(prev => {
                                   const next = [...prev[activeRoutineTab]];
                                   [next[index - 1], next[index]] = [next[index], next[index - 1]];
                                   return { ...prev, [activeRoutineTab]: next };
                                 })} className="rounded-lg bg-slate-800 px-2 py-2 disabled:opacity-40">↑</button>
-                              <button type="button" disabled={index === routineTasks[activeRoutineTab].length - 1} aria-label={`Bajar ${task.name}`} title="Bajar tarea"
+                              <button type="button" disabled={index === routineTasks[activeRoutineTab].length - 1} aria-label={`Bajar ${t(task.name)}`} title="Bajar tarea"
                                 onClick={() => setRoutineTasks(prev => {
                                   const next = [...prev[activeRoutineTab]];
                                   [next[index], next[index + 1]] = [next[index + 1], next[index]];
@@ -4750,7 +4750,7 @@ export default function ImportedApp() {
                               >
                                 📋 Pasos ({(task.steps || DEFAULT_TASK_STEPS[task.id] || []).length})
                               </button>
-                              <button type="button" aria-label={`Eliminar ${task.name}`} title="Eliminar tarea"
+                              <button type="button" aria-label={`Eliminar ${t(task.name)}`} title="Eliminar tarea"
                                 onClick={() => {
                                   setRoutineTasks(prev => ({ ...prev, [activeRoutineTab]: prev[activeRoutineTab].filter(item => item.id !== task.id) }));
                                   setCompletedRoutineTasks(prev => prev.filter(id => id !== task.id));
@@ -4764,7 +4764,7 @@ export default function ImportedApp() {
                                 return (
                                   <div className="w-full mt-2 p-3 bg-slate-900 border border-teal-500/30 rounded-xl space-y-2.5">
                                     <div className="flex items-center justify-between">
-                                      <span className="text-xs font-bold text-teal-300">Micro-pasos para {task.name}:</span>
+                                      <span className="text-xs font-bold text-teal-300">Micro-pasos para {t(task.name)}:</span>
                                       <span className="text-[10px] text-slate-400">Guían al niño paso a paso</span>
                                     </div>
                                     <div className="space-y-1.5">
@@ -5873,7 +5873,7 @@ export default function ImportedApp() {
             }`}
           >
             <Home className="w-5 h-5" aria-hidden="true" />
-            <span className="text-[10px] tracking-wide font-extrabold uppercase">Inicio</span>
+            <span className="text-[10px] tracking-wide font-extrabold uppercase">{t("Inicio")}</span>
           </button>
 
           <button
@@ -5885,7 +5885,7 @@ export default function ImportedApp() {
             }`}
           >
             <Trophy className="w-5 h-5" aria-hidden="true" />
-            <span className="text-[10px] tracking-wide font-extrabold uppercase">Logros</span>
+            <span className="text-[10px] tracking-wide font-extrabold uppercase">{t("Logros")}</span>
           </button>
           <button
             type="button"
@@ -5898,7 +5898,7 @@ export default function ImportedApp() {
             }`}
           >
             <Heart className="w-5 h-5" aria-hidden="true" />
-            <span className="text-[10px] tracking-wide font-extrabold uppercase">SOS Calma</span>
+            <span className="text-[10px] tracking-wide font-extrabold uppercase">{t("SOS Calma")}</span>
           </button>
           <button
             type="button"
@@ -5908,7 +5908,7 @@ export default function ImportedApp() {
             className="flex flex-col items-center gap-1 py-1.5 px-2 sm:px-4 rounded-2xl text-rose-300 hover:text-rose-100 hover:bg-rose-500/10 border border-transparent transition-all cursor-pointer"
           >
             <LogOut className="w-5 h-5" aria-hidden="true" />
-            <span className="text-[10px] tracking-wide font-extrabold uppercase">Salir</span>
+            <span className="text-[10px] tracking-wide font-extrabold uppercase">{t("Salir")}</span>
           </button>
         </div>
       </nav>
