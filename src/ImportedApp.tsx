@@ -1853,9 +1853,9 @@ export default function ImportedApp() {
                 <div className="space-y-3 pt-2 border-t border-slate-800/80">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold text-teal-400 uppercase tracking-wider block">
-                      🧑‍🚀 Elegí tu explorador para ingresar
+                      🧑‍🚀 {t("Elegí tu explorador para ingresar")}
                     </label>
-                    <span className="text-[10px] text-slate-400">{patients.length} perfil(es)</span>
+                    <span className="text-[10px] text-slate-400">{patients.length} {t("perfil(es)")}</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-56 overflow-y-auto pr-1">
@@ -1881,7 +1881,7 @@ export default function ImportedApp() {
                           <div className="min-w-0">
                             <h4 className="font-extrabold text-xs text-white truncate">{p.name}</h4>
                             <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-slate-400">
-                              <span>{p.selectedAge || '6-8'} años</span>
+                              <span>{p.selectedAge || '6-8'} {t("años")}</span>
                               <span>•</span>
                               <span className="text-yellow-400 font-semibold flex items-center gap-0.5">
                                 ⭐ {p.stars || 0}
@@ -2222,7 +2222,7 @@ export default function ImportedApp() {
                 </div>
                 <div className="bg-slate-950/40 p-2 rounded-xl border border-white/5">
                   <span className="text-slate-400 block text-[9px] font-bold">Nivel / Edad:</span>
-                  <span className="text-amber-400 font-extrabold">{activePatient.selectedAge} años</span>
+                  <span className="text-amber-400 font-extrabold">{activePatient.selectedAge} {t("años")}</span>
                 </div>
               </div>
               <div className="bg-slate-950/40 p-2 rounded-xl border border-white/5">
@@ -5040,7 +5040,7 @@ export default function ImportedApp() {
                                     <span className="text-lg bg-slate-900 p-1 rounded-lg">{p.avatar}</span>
                                     <div>
                                       <h4 className="font-extrabold text-slate-200 text-xs leading-none">{p.name}</h4>
-                                      <p className="text-[9px] text-slate-500 mt-0.5">{p.selectedAge} años • {p.stars} ⭐ • {p.unlockedAchievements?.length || 0} logros</p>
+                                      <p className="text-[9px] text-slate-500 mt-0.5">{p.selectedAge} {t("años")} • {p.stars} ⭐ • {p.unlockedAchievements?.length || 0} logros</p>
                                     </div>
                                   </div>
                                   {activePatientId === p.id ? (
@@ -5623,7 +5623,7 @@ export default function ImportedApp() {
                           <div className="grid grid-cols-2 gap-3 text-[9px] bg-slate-100 p-2.5 rounded-xl border border-slate-200">
                             <div>
                               <p><strong>Perfil:</strong> {activePatient.name}</p>
-                              <p><strong>Rango Etario:</strong> {activePatient.selectedAge} años</p>
+                              <p><strong>Rango Etario:</strong> {activePatient.selectedAge} {t("años")}</p>
                             </div>
                             <div>
                               <p><strong>Objetivo anotado:</strong> {activePatient.therapeuticObjective || 'Sin objetivo anotado'}</p>
